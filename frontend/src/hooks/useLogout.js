@@ -1,17 +1,13 @@
+import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { authApi } from '../api/authApi.js';
-import { useAuth } from './useAuth.js';
+import { logoutUser } from '../store/features/auth/authThunks.js';
 
 export function useLogout() {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { signOut } = useAuth();
 
-  const logoutUser = async ({ logoutFromAllDevices = false } = {}) => {
-    const result = logoutFromAllDevices
-      ? await authApi.logoutAll()
-      : await authApi.logout();
-
-    signOut();
+  const logoutUserFromApp = async ({ logoutFromAllDevices = false } = {}) => {
+    const result = await dispatch(logoutUser({ logoutFromAllDevices })).unwrap();
 
     navigate('/login', {
       replace: true,
@@ -25,5 +21,5 @@ export function useLogout() {
     return result;
   };
 
-  return { logoutUser };
+  return { logoutUser: logoutUserFromApp };
 }
