@@ -32,10 +32,13 @@ export const useAuth = () => {
     [dispatch]
   );
 
-  const logout = useCallback(
-    () => dispatch(logoutUser()).unwrap(),
-    [dispatch]
-  );
+  const logout = useCallback(async () => {
+    try {
+      return await dispatch(logoutUser()).unwrap();
+    } finally {
+      dispatch(signOut());
+    }
+  }, [dispatch]);
 
   const clearSession = useCallback(() => dispatch(signOut()), [dispatch]);
 
