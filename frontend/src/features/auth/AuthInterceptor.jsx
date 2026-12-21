@@ -1,12 +1,17 @@
 import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import api from '../../api/axiosInstance.js';
 import { authApi } from '../../api/authApi.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { initializeSession } from '../../store/features/auth/authThunks.js';
 
 export default function AuthInterceptor({ children }) {
+  const dispatch = useDispatch();
   const { signOut } = useAuth();
 
   useEffect(() => {
+    dispatch(initializeSession());
+
     const interceptor = api.interceptors.response.use(
       (response) => response,
       async (error) => {
@@ -38,7 +43,7 @@ export default function AuthInterceptor({ children }) {
     );
 
     return () => api.interceptors.response.eject(interceptor);
-  }, [signOut]);
+  }, [dispatch, signOut]);
 
   return children;
 }
