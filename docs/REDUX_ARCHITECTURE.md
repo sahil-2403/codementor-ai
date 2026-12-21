@@ -20,7 +20,7 @@ Authentication Redux files are grouped under `frontend/src/store/features/auth/`
 
 - `authSlice.js` defines the authentication state, synchronous reducers, async request lifecycle handlers, and selectors.
 - `authThunks.js` defines asynchronous authentication operations.
-- `useAuth.js` is the existing application hook, now backed by Redux selectors and dispatch.
+The existing application hook at `frontend/src/hooks/useAuth.js` is backed by Redux selectors and dispatch.
 
 The authentication state contains:
 
