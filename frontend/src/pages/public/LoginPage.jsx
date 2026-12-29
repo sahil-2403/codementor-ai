@@ -105,7 +105,7 @@ export default function LoginPage() {
         )}
       </div>
 
-      <div className="mt-4">
+      <div className="mt-4 justify-center items-center overflow-hidden">
         <ErrorMessage message={errors.root?.message} />
         <GoogleAuthButton
           text="signin_with"
