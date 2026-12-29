@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import api from '../../api/axiosInstance.js';
 import { authApi } from '../../api/authApi.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { initializeSession } from '../../store/features/auth/authThunks.js';
 
 export default function AuthInterceptor({ children }) {
+  const dispatch = useDispatch();
   const { signOut } = useAuth();
 
   useEffect(() => {
@@ -13,14 +16,18 @@ export default function AuthInterceptor({ children }) {
         const originalRequest = error.config;
         const requestUrl = originalRequest?.url || '';
         const isRefreshRequest = requestUrl.includes('/auth/refresh-token');
-        const isLoginRequest = requestUrl.includes('/auth/login');
+        const isAuthenticationRequest =
+          requestUrl.includes('/auth/login') ||
+          requestUrl.includes('/auth/register') ||
+          requestUrl.includes('/auth/google/login') ||
+          requestUrl.includes('/auth/google/register');
 
         if (
           error.response?.status === 401 &&
           originalRequest &&
           !originalRequest._authRetry &&
           !isRefreshRequest &&
-          !isLoginRequest
+          !isAuthenticationRequest
         ) {
           originalRequest._authRetry = true;
 
@@ -37,8 +44,10 @@ export default function AuthInterceptor({ children }) {
       }
     );
 
+    dispatch(initializeSession());
+
     return () => api.interceptors.response.eject(interceptor);
-  }, [signOut]);
+  }, [dispatch, signOut]);
 
   return children;
 }
